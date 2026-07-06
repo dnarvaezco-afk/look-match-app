@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Look Match — Prototipo</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta property="og:title" content="Look Match">
+<meta property="og:description" content="Combina tu ropa sin esfuerzo">
+<meta property="og:image" content="logo.png">
 <style>
   :root{
     --purple:#6b34c7; --purple-dark:#4a1f8a; --gold:#d9a622;
@@ -14,7 +18,7 @@
   .phone{width:390px; min-height:844px; background:#fff; box-shadow:0 0 40px rgba(0,0,0,.15); position:relative; overflow:hidden;}
   .screen{display:none; min-height:844px; flex-direction:column;}
   .screen.active{display:flex;}
-
+ 
   /* LOGIN */
   #login{background:var(--dark); color:#fff; align-items:center; justify-content:center; text-align:center; padding:40px;}
   .logo-circle{width:90px; height:90px; border-radius:50%; background:var(--purple); margin-bottom:24px;}
@@ -24,7 +28,7 @@
   button{width:100%; padding:16px; border-radius:12px; border:none; background:var(--purple); color:#fff; font-size:16px; font-weight:600; cursor:pointer;}
   button:hover{background:var(--purple-dark);}
   .powered{position:absolute; bottom:20px; left:0; right:0; text-align:center; font-size:11px; color:var(--gray);}
-
+ 
   /* CLOSET */
   #closet{background:#fff;}
   .header{background:var(--purple); color:#fff; padding:40px 24px 24px;}
@@ -39,7 +43,7 @@
   .thumb-wrap{position:relative; width:44px; height:44px;}
   .thumb{width:44px; height:44px; border-radius:8px; object-fit:cover;}
   .thumb-del{position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:#c0392b; color:#fff; font-size:12px; line-height:18px; text-align:center; cursor:pointer;}
-
+ 
   /* SUGGEST */
   #suggest{background:#fff;}
   .header-dark{background:var(--dark); color:#fff; padding:40px 24px 24px;}
@@ -59,7 +63,7 @@
 </head>
 <body>
 <div class="phone">
-
+ 
   <div id="iframe-warning" style="display:none; background:#c0392b; color:#fff; padding:14px; font-size:13px; text-align:center;">
     Estás viendo esto dentro de una ventana incrustada. Si subir fotos no funciona, descarga el archivo y ábrelo directamente en Chrome o Edge.
   </div>
@@ -75,7 +79,7 @@
     <div id="auth-status" style="margin-top:14px; font-size:12px; color:var(--gray); min-height:16px;"></div>
     <div class="powered">Desarrollado por Nexus Intelligence</div>
   </div>
-
+ 
   <!-- CLOSET -->
   <div id="closet" class="screen">
     <div class="header"><h2>Mi Clóset</h2></div>
@@ -92,7 +96,7 @@
       <div onclick="showScreen('share')">Compartir</div>
     </div>
   </div>
-
+ 
   <!-- COMPARTIR (QR para amigas) -->
   <div id="share" class="screen">
     <div class="header"><h2>Comparte tu clóset</h2></div>
@@ -111,7 +115,7 @@
       <div class="on">Compartir</div>
     </div>
   </div>
-
+ 
   <!-- SUGGEST -->
   <div id="suggest" class="screen">
     <div class="header-dark"><h2>Tu combinación</h2></div>
@@ -140,21 +144,21 @@
       <div onclick="showScreen('share')">Compartir</div>
     </div>
   </div>
-
+ 
 </div>
-
+ 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://dsvqkmckqbxhyclpsfzd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QD-W7F_b1uE3CYvt13EL6w_O0E1sKL4";
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
+ 
 // ---------- Estado en memoria (se sincroniza con Supabase) ----------
 const categories = ["Tops","Bottoms","Calzado","Accesorios"];
 let closetData = { Tops: [], Bottoms: [], Calzado: [], Accesorios: [] };
 let activeCategory = null;
-
+ 
 // ---------- Autenticación ----------
 async function handleSignup(){
   const email = document.getElementById('auth-email').value;
@@ -166,7 +170,7 @@ async function handleSignup(){
   if(error){ statusEl.innerText = error.message; return; }
   statusEl.innerText = 'Cuenta creada. Ya puedes iniciar sesión.';
 }
-
+ 
 async function handleLogin(){
   const email = document.getElementById('auth-email').value;
   const password = document.getElementById('auth-password').value;
@@ -179,13 +183,13 @@ async function handleLogin(){
   showScreen('closet');
   loadClosetFromCloud();
 }
-
+ 
 async function handleLogout(){
   await db.auth.signOut();
   categories.forEach(c=> closetData[c] = []);
   showScreen('login');
 }
-
+ 
 async function checkSession(){
   const { data } = await db.auth.getSession();
   if(data.session){
@@ -193,11 +197,11 @@ async function checkSession(){
     loadClosetFromCloud();
   }
 }
-
+ 
 function totalCloset(){
   return categories.reduce((sum,c)=> sum + closetData[c].length, 0);
 }
-
+ 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
@@ -208,7 +212,7 @@ function showScreen(id){
     document.getElementById('suggest-upload-box').style.display = hasItems ? 'block' : 'none';
   }
 }
-
+ 
 function renderCatList(){
   const list = document.getElementById('cat-list');
   list.innerHTML = '';
@@ -245,7 +249,7 @@ function renderCatList(){
     }
   });
 }
-
+ 
 // Detección de color dominante: promedio de píxeles vía canvas (gratis, sin API)
 function getAverageColor(imgEl){
   const canvas = document.createElement('canvas');
@@ -257,7 +261,7 @@ function getAverageColor(imgEl){
   for(let i=0;i<data.length;i+=4){ r+=data[i]; g+=data[i+1]; b+=data[i+2]; n++; }
   return { r: Math.round(r/n), g: Math.round(g/n), b: Math.round(b/n) };
 }
-
+ 
 function colorName(c){
   const {r,g,b} = c;
   if(r>200 && g>200 && b>200) return "blanco";
@@ -269,7 +273,7 @@ function colorName(c){
   if(r>180 && g>150 && b<100) return "dorado/amarillo";
   return "neutro";
 }
-
+ 
 function handleUpload(e){
   const file = e.target.files[0];
   const statusEl = document.getElementById('closet-status');
@@ -313,7 +317,7 @@ function handleUpload(e){
   reader.readAsDataURL(file);
   e.target.value = '';
 }
-
+ 
 // Elimina una prenda del clóset (nube y vista)
 async function deleteItem(cat, idx){
   const item = closetData[cat][idx];
@@ -324,7 +328,7 @@ async function deleteItem(cat, idx){
     try{ await db.from('closet_items').delete().eq('id', item.id); } catch(err){}
   }
 }
-
+ 
 // Carga el clóset ya guardado en Supabase al abrir la app
 async function loadClosetFromCloud(){
   const statusEl = document.getElementById('closet-status');
@@ -346,7 +350,7 @@ async function loadClosetFromCloud(){
     statusEl.innerText = 'No se pudo cargar tu clóset guardado (revisa tu conexión a internet).';
   }
 }
-
+ 
 // Sugiere un color complementario ideal para una categoría, aunque el usuario no la tenga
 function suggestedColorFor(uploadedColorName){
   const map = {
@@ -361,7 +365,7 @@ function suggestedColorFor(uploadedColorName){
   };
   return map[uploadedColorName] || "un color neutro (blanco, gris o negro)";
 }
-
+ 
 const brandsByCountry = {
   "Colombia": { "Americanino":"americanino.com", "Zara":"zara.com", "H&M":"hm.com", "Stradivarius":"stradivarius.com", "Pull&Bear":"pullandbear.com", "Bershka":"bershka.com", "Mango":"mango.com", "Studio F":"studiof.com.co", "Mercado Libre":"mercadolibre.com.co", "Amazon":"amazon.com", "ASOS":"asos.com", "Shein":"shein.com" },
   "México": { "Zara":"zara.com", "H&M":"hm.com", "Liverpool":"liverpool.com.mx", "Stradivarius":"stradivarius.com", "Bershka":"bershka.com", "Mango":"mango.com", "Amazon México":"amazon.com.mx", "ASOS":"asos.com", "Shein":"shein.com" },
@@ -371,7 +375,7 @@ const brandsByCountry = {
 };
 let selectedCountry = "Colombia";
 let selectedBrands = Object.keys(brandsByCountry[selectedCountry]);
-
+ 
 function renderCountryPicker(){
   const sel = document.getElementById('country-select');
   sel.innerHTML = Object.keys(brandsByCountry).map(c=>`<option value="${c}">${c}</option>`).join('');
@@ -382,7 +386,7 @@ function renderCountryPicker(){
     renderBrandPicker();
   };
 }
-
+ 
 function renderBrandPicker(){
   const box = document.getElementById('brand-select');
   const brands = Object.keys(brandsByCountry[selectedCountry]);
@@ -399,17 +403,17 @@ function renderBrandPicker(){
     box.appendChild(tag);
   });
 }
-
+ 
 function brandLink(brand, query){
   const domain = brandsByCountry[selectedCountry][brand];
   return `https://www.google.com/search?q=${encodeURIComponent(query)}+site:${domain}`;
 }
-
+ 
 // ---------- Motor de combinación (reglas propias, sin IA de pago) ----------
 function colorDistance(a,b){
   return Math.sqrt((a.r-b.r)**2 + (a.g-b.g)**2 + (a.b-b.b)**2);
 }
-
+ 
 function findMatches(uploadedColor, excludeCategory){
   let results = [];
   categories.forEach(cat=>{
@@ -428,11 +432,11 @@ function findMatches(uploadedColor, excludeCategory){
   results.sort((a,b)=> Math.abs(a.dist-140) - Math.abs(b.dist-140));
   return results.slice(0,3);
 }
-
+ 
 function renderSuggestion(color, previewSrc, excludeCat){
   document.getElementById('suggest-preview').innerHTML =
     `<img src="${previewSrc}"><div style="font-size:12px;color:var(--gray);margin-top:4px;">Color detectado: ${colorName(color)}</div>`;
-
+ 
   const matches = findMatches(color, excludeCat);
   const matchesDiv = document.getElementById('matches');
   matchesDiv.innerHTML = '<div style="margin:0 20px 10px;font-weight:600;color:#1f1c29;">Combina bien con:</div>';
@@ -450,7 +454,7 @@ function renderSuggestion(color, previewSrc, excludeCat){
       </div>`;
     matchesDiv.appendChild(card);
   });
-
+ 
   const present = new Set(matches.map(m=>m.cat));
   const missing = categories.filter(c=> c!==excludeCat && !present.has(c) && closetData[c].length===0);
   const missingBox = document.getElementById('missing-box');
@@ -479,7 +483,7 @@ function renderSuggestion(color, previewSrc, excludeCat){
     missingBox.innerHTML = '';
   }
 }
-
+ 
 // Toca una prenda ya guardada en el clóset y ve directo la sugerencia (sin volver a subir foto)
 function viewSuggestionFor(cat, idx){
   const item = closetData[cat][idx];
@@ -490,7 +494,7 @@ function viewSuggestionFor(cat, idx){
   document.getElementById('suggest-status').innerText = '';
   renderSuggestion(item.color, item.src, cat);
 }
-
+ 
 function handleSuggestUpload(e){
   const file = e.target.files[0];
   if(!file) return;
@@ -514,7 +518,7 @@ function handleSuggestUpload(e){
   };
   reader.readAsDataURL(file);
 }
-
+ 
 try{
   if(window.self !== window.top){
     document.getElementById('iframe-warning').style.display = 'block';
@@ -522,7 +526,7 @@ try{
 } catch(e){
   document.getElementById('iframe-warning').style.display = 'block';
 }
-
+ 
 function renderQR(){
   const box = document.getElementById('qr-box');
   box.innerHTML = '';
@@ -532,7 +536,7 @@ function renderQR(){
   qr.make();
   box.innerHTML = qr.createImgTag(6, 8);
 }
-
+ 
 renderCatList();
 renderCountryPicker();
 renderBrandPicker();
